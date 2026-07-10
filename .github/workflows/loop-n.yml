@@ -1,0 +1,42 @@
+# CI für Loop N — baut bei jedem Push auf loop-n ein signiertes Release-APK.
+# Signing: Keystore + Passwort liegen als Repo-Secrets (Original lokal auf
+# Nikitas Mac unter ~/.loop-n-signing/, NICHT gesynct).
+name: Loop N APK
+
+on:
+  push:
+    branches: [loop-n]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Keystore bereitstellen
+        run: echo "${{ secrets.LOOP_N_KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/loop-n.jks"
+
+      - name: Tests + signiertes Release-APK
+        env:
+          LOOP_KEY_ALIAS: loop-n
+          LOOP_KEY_PASSWORD: ${{ secrets.LOOP_N_STORE_PASSWORD }}
+          LOOP_STORE_PASSWORD: ${{ secrets.LOOP_N_STORE_PASSWORD }}
+          LOOP_KEY_STORE: ${{ runner.temp }}/loop-n.jks
+        run: ./gradlew :sync:testDebugUnitTest :uhabits-android:assembleRelease
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: loop-n-release
+          path: uhabits-android/build/outputs/apk/release/*.apk
+          if-no-files-found: error
