@@ -8,6 +8,7 @@ import kotlinx.coroutines.withContext
 import org.isoron.platform.time.LocalDate
 import org.isoron.uhabits.core.commands.CommandRunner
 import org.isoron.uhabits.core.commands.CreateRepetitionCommand
+import org.isoron.uhabits.core.models.Habit
 import org.isoron.uhabits.core.models.HabitList
 
 class SyncManager(
@@ -22,6 +23,7 @@ class SyncManager(
     internal val scheduler = SyncScheduler(appContext)
     private val remoteCommands = RemoteCommandTracker()
     private val pullMutex = Mutex()
+    private val metadataMutex = Mutex()
     private val remoteExecutor = RemoteCommandExecutor(commandRunner, remoteCommands)
     private val commandListener = SyncCommandListener(
         commandRunner,
@@ -111,6 +113,42 @@ class SyncManager(
             queue.cursor = page.nextCursor
         } while (page.events.size == HubClient.PULL_LIMIT)
         queue.lastSyncTimestamp = System.currentTimeMillis()
+    }
+
+    internal suspend fun registerHabitMetadataForKeys(habitKeys: Collection<String>) {
+        metadataMutex.withLock {
+            registerHabitMetadata(
+                habitKeys.distinct().mapNotNull(habitList::getByUUID)
+            )
+        }
+    }
+
+    internal suspend fun registerActiveHabitMetadataOnceDaily() {
+        metadataMutex.withLock {
+            val today = java.time.LocalDate.now().toString()
+            if (queue.lastHabitMetadataScanDay == today) return
+            registerHabitMetadata(
+                habitList.filter { habit ->
+                    !habit.isArchived ||
+                        habit.uuid?.let(queue::registeredHabitMetadataHash) != null
+                }
+            )
+            queue.lastHabitMetadataScanDay = today
+        }
+    }
+
+    private suspend fun registerHabitMetadata(habits: Iterable<Habit>) {
+        val hubUrl = preferences.hubUrl
+        val token = preferences.token
+        habits.forEach { habit ->
+            val metadata = HabitMetadataMapper.fromHabit(habit) ?: return@forEach
+            val metadataHash = metadata.hash()
+            if (queue.registeredHabitMetadataHash(metadata.key) == metadataHash) return@forEach
+            withContext(Dispatchers.IO) {
+                hubClient.pushHabit(hubUrl, token, metadata)
+            }
+            queue.recordRegisteredHabitMetadataHash(metadata.key, metadataHash)
+        }
     }
 
     internal fun reschedule() {

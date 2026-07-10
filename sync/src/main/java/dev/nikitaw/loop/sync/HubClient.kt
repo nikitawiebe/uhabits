@@ -7,6 +7,19 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 class HubClient {
+    fun pushHabit(hubUrl: String, token: String, habit: HabitMetadata) {
+        val body = JSONObject().apply {
+            put("key", habit.key)
+            put("name", habit.name)
+            put("type", habit.type)
+            put("unit", habit.unit ?: JSONObject.NULL)
+            put("target_daily", habit.targetDaily ?: JSONObject.NULL)
+            put("archived", habit.archived)
+            put("source", SyncCommandListener.SOURCE)
+        }.toString()
+        request(hubUrl, token, "/v1/habits", "POST", body)
+    }
+
     fun push(hubUrl: String, token: String, events: List<SyncEvent>) {
         require(events.isNotEmpty())
         val body = JSONArray().apply {

@@ -20,6 +20,7 @@ class ValueMapperTest {
     @Test
     fun `numerical values map between thousandths and human units`() {
         assertEquals(20, ValueMapper.toHubValue(HabitType.NUMERICAL, 20_000))
+        assertEquals(20, ValueMapper.toHubValue(HabitType.NUMERICAL, 20_999))
         assertEquals(-4, ValueMapper.toHubValue(HabitType.NUMERICAL, -4_000))
         assertEquals(20_000, ValueMapper.toLoopValue(HabitType.NUMERICAL, 20))
         assertEquals(-4_000, ValueMapper.toLoopValue(HabitType.NUMERICAL, -4))

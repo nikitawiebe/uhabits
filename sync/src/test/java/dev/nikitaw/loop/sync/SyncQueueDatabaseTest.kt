@@ -71,6 +71,31 @@ class SyncQueueDatabaseTest {
         assertEquals(400L, database.clockFor("habit", "2026-07-10"))
     }
 
+    @Test
+    fun `habit metadata hashes and daily scan survive database reopen`() {
+        database.recordRegisteredHabitMetadataHash("habit", "first-hash")
+        database.recordRegisteredHabitMetadataHash("habit", "updated-hash")
+        database.lastHabitMetadataScanDay = "2026-07-10"
+        database.close()
+
+        database = SyncQueueDatabase(context, databaseName)
+
+        assertEquals("updated-hash", database.registeredHabitMetadataHash("habit"))
+        assertEquals("2026-07-10", database.lastHabitMetadataScanDay)
+    }
+
+    @Test
+    fun `queued habit keys are unique and sorted`() {
+        database.recordLocalEvent(event("b", timestamp = 200), enqueue = true)
+        database.recordLocalEvent(event("a", timestamp = 100), enqueue = true)
+        database.recordLocalEvent(
+            event("c", timestamp = 300).copy(habitKey = "another"),
+            enqueue = true
+        )
+
+        assertEquals(listOf("another", "habit"), database.queuedHabitKeys())
+    }
+
     private fun event(id: String, timestamp: Long) = SyncEvent(
         id = id,
         habitKey = "habit",

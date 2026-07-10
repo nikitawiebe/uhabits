@@ -20,6 +20,7 @@ class PushWorker(
             while (true) {
                 val events = manager.queue.batch()
                 if (events.isEmpty()) break
+                manager.registerHabitMetadataForKeys(events.map(SyncEvent::habitKey))
                 withContext(Dispatchers.IO) {
                     manager.hubClient.push(hubUrl, token, events)
                 }
@@ -47,6 +48,7 @@ class PullWorker(
         val manager = SyncRuntime.managerOrNull() ?: return Result.retry()
         if (!manager.preferences.isConfigured()) return Result.success()
         return try {
+            manager.registerActiveHabitMetadataOnceDaily()
             manager.pullAllPages()
             Result.success()
         } catch (error: HubClient.HubHttpException) {
