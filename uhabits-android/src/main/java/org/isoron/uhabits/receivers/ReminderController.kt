@@ -79,7 +79,7 @@ class ReminderController(
     private fun showSnoozeDelayPicker(habit: Habit, context: Context) {
         context.sendBroadcast(Intent(Intent.ACTION_CLOSE_SYSTEM_DIALOGS))
         val intent = Intent(context, SnoozeDelayPickerActivity::class.java)
-        intent.data = Uri.parse(habit.uriString)
+        intent.data = Uri.parse(habit.uriString(context.packageName))
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(intent)
     }

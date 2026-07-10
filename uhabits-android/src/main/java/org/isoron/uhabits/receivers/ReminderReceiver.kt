@@ -27,6 +27,7 @@ import android.os.Build.VERSION.SDK_INT
 import android.util.Log
 import org.isoron.platform.time.LocalDate
 import org.isoron.platform.time.getToday
+import org.isoron.uhabits.BuildConfig
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.core.models.Habit
 
@@ -105,9 +106,9 @@ class ReminderReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        const val ACTION_DISMISS_REMINDER = "org.isoron.uhabits.ACTION_DISMISS_REMINDER"
-        const val ACTION_SHOW_REMINDER = "org.isoron.uhabits.ACTION_SHOW_REMINDER"
-        const val ACTION_SNOOZE_REMINDER = "org.isoron.uhabits.ACTION_SNOOZE_REMINDER"
+        val ACTION_DISMISS_REMINDER = "${BuildConfig.APPLICATION_ID}.ACTION_DISMISS_REMINDER"
+        val ACTION_SHOW_REMINDER = "${BuildConfig.APPLICATION_ID}.ACTION_SHOW_REMINDER"
+        val ACTION_SNOOZE_REMINDER = "${BuildConfig.APPLICATION_ID}.ACTION_SNOOZE_REMINDER"
         private const val TAG = "ReminderReceiver"
         var lastReceivedIntent: Intent? = null
             private set

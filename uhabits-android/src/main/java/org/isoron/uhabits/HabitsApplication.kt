@@ -21,6 +21,7 @@ package org.isoron.uhabits
 
 import android.app.Application
 import android.content.Context
+import dev.nikitaw.loop.sync.SyncManager
 import org.isoron.platform.time.computeToday
 import org.isoron.platform.time.setToday
 import org.isoron.uhabits.core.database.UnsupportedDatabaseVersionException
@@ -41,6 +42,8 @@ class HabitsApplication : Application() {
     private lateinit var widgetUpdater: WidgetUpdater
     private lateinit var reminderScheduler: ReminderScheduler
     private lateinit var notificationTray: NotificationTray
+    lateinit var syncManager: SyncManager
+        private set
 
     override fun onCreate() {
         super.onCreate()
@@ -73,6 +76,8 @@ class HabitsApplication : Application() {
         val habitList = component.habitList
         for (h in habitList) h.recompute()
 
+        syncManager = SyncManager(context, habitList, component.commandRunner).apply { start() }
+
         widgetUpdater = component.widgetUpdater.apply {
             startListening()
             scheduleStartDayWidgetUpdate()
@@ -95,6 +100,7 @@ class HabitsApplication : Application() {
         reminderScheduler.stopListening()
         widgetUpdater.stopListening()
         notificationTray.stopListening()
+        syncManager.stop()
         super.onTerminate()
     }
 

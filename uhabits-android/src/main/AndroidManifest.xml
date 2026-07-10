@@ -19,6 +19,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
@@ -29,7 +30,7 @@
         android:allowBackup="true"
         android:backupAgent=".HabitsBackupAgent"
         android:icon="@mipmap/ic_launcher"
-        android:label="@string/main_activity_title"
+        android:label="@string/brand_name"
         android:localeConfig="@xml/locales_config"
         android:supportsRtl="true"
         android:theme="@style/AppBaseTheme">
@@ -39,7 +40,7 @@
             android:exported="true">
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
-                android:value=".activities.habits.list.ListHabitsActivity" />
+                android:value="org.isoron.uhabits.activities.habits.list.ListHabitsActivity" />
         </activity>
 
         <meta-data
@@ -55,10 +56,10 @@
         <activity-alias
             android:name=".MainActivity"
             android:exported="true"
-            android:label="@string/main_activity_title"
+            android:label="@string/brand_name"
             android:launchMode="singleTop"
             android:targetActivity=".activities.habits.list.ListHabitsActivity">
-            <intent-filter android:label="@string/main_activity_title">
+            <intent-filter android:label="@string/brand_name">
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
@@ -69,7 +70,7 @@
             android:label="@string/title_activity_show_habit">
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
-                android:value=".activities.habits.list.ListHabitsActivity" />
+                android:value="org.isoron.uhabits.activities.habits.list.ListHabitsActivity" />
         </activity>
 
         <activity
@@ -77,7 +78,7 @@
             android:label="@string/settings">
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
-                android:value=".activities.habits.list.ListHabitsActivity" />
+                android:value="org.isoron.uhabits.activities.habits.list.ListHabitsActivity" />
         </activity>
 
         <activity
@@ -117,7 +118,7 @@
             android:label="@string/about">
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
-                android:value=".activities.habits.list.ListHabitsActivity" />
+                android:value="org.isoron.uhabits.activities.habits.list.ListHabitsActivity" />
         </activity>
 
         <activity
@@ -223,36 +224,36 @@
             android:permission="false">
             <intent-filter>
                 <category android:name="android.intent.category.DEFAULT" />
-                <action android:name="org.isoron.uhabits.ACTION_SET_NUMERICAL_VALUE" />
+                <action android:name="${applicationId}.ACTION_SET_NUMERICAL_VALUE" />
                 <data
-                    android:host="org.isoron.uhabits"
+                    android:host="${applicationId}"
                     android:scheme="content" />
             </intent-filter>
             <intent-filter>
                 <category android:name="android.intent.category.DEFAULT" />
 
-                <action android:name="org.isoron.uhabits.ACTION_TOGGLE_REPETITION" />
+                <action android:name="${applicationId}.ACTION_TOGGLE_REPETITION" />
 
                 <data
-                    android:host="org.isoron.uhabits"
+                    android:host="${applicationId}"
                     android:scheme="content" />
             </intent-filter>
             <intent-filter>
                 <category android:name="android.intent.category.DEFAULT" />
 
-                <action android:name="org.isoron.uhabits.ACTION_ADD_REPETITION" />
+                <action android:name="${applicationId}.ACTION_ADD_REPETITION" />
 
                 <data
-                    android:host="org.isoron.uhabits"
+                    android:host="${applicationId}"
                     android:scheme="content" />
             </intent-filter>
             <intent-filter>
                 <category android:name="android.intent.category.DEFAULT" />
 
-                <action android:name="org.isoron.uhabits.ACTION_REMOVE_REPETITION" />
+                <action android:name="${applicationId}.ACTION_REMOVE_REPETITION" />
 
                 <data
-                    android:host="org.isoron.uhabits"
+                    android:host="${applicationId}"
                     android:scheme="content" />
             </intent-filter>
         </receiver>
@@ -262,7 +263,7 @@
             android:name=".automation.EditSettingActivity"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
-            android:label="@string/app_name">
+            android:label="@string/brand_name">
             <intent-filter>
                 <action android:name="com.twofortyfouram.locale.intent.action.EDIT_SETTING" />
             </intent-filter>
@@ -279,7 +280,7 @@
 
         <provider
             android:name="androidx.core.content.FileProvider"
-            android:authorities="org.isoron.uhabits"
+            android:authorities="${applicationId}.files"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data

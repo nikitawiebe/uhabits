@@ -34,6 +34,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.isoron.platform.time.LocalDate
 import org.isoron.uhabits.BaseExceptionHandler
+import org.isoron.uhabits.BuildConfig
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.activities.habits.list.views.HabitCardListAdapter
 import org.isoron.uhabits.core.preferences.Preferences
@@ -191,6 +192,6 @@ class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
     }
 
     companion object {
-        const val ACTION_EDIT = "org.isoron.uhabits.ACTION_EDIT"
+        val ACTION_EDIT = "${BuildConfig.APPLICATION_ID}.ACTION_EDIT"
     }
 }

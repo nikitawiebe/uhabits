@@ -62,7 +62,7 @@ class IntentFactory() {
 
     fun startShowHabitActivity(context: Context, habit: Habit) =
         Intent(context, ShowHabitActivity::class.java).apply {
-            data = Uri.parse(habit.uriString)
+            data = Uri.parse(habit.uriString(context.packageName))
         }
 
     fun viewFAQ(context: Context) =

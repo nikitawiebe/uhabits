@@ -91,6 +91,44 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+            android:key="syncCategory"
+            android:title="@string/sync_title">
+
+        <SwitchPreferenceCompat
+                android:defaultValue="false"
+                android:key="loopn_sync_enabled"
+                android:persistent="false"
+                android:summary="@string/sync_enabled_summary"
+                android:title="@string/sync_enabled"
+                app:iconSpaceReserved="false" />
+
+        <EditTextPreference
+                android:key="loopn_sync_hub_url"
+                android:persistent="false"
+                android:title="@string/sync_hub_url"
+                app:iconSpaceReserved="false" />
+
+        <EditTextPreference
+                android:key="loopn_sync_token"
+                android:persistent="false"
+                android:title="@string/sync_token"
+                app:iconSpaceReserved="false" />
+
+        <Preference
+                android:key="loopn_sync_last_sync"
+                android:selectable="false"
+                android:title="@string/sync_last_sync"
+                app:iconSpaceReserved="false" />
+
+        <Preference
+                android:key="loopn_sync_queue_length"
+                android:selectable="false"
+                android:title="@string/sync_queue_length"
+                app:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
             android:key="reminderCategory"
             android:title="@string/reminder">
 
@@ -179,13 +217,9 @@
         </Preference>
 
         <Preference
+                android:key="aboutApp"
                 android:title="@string/about"
-                app:iconSpaceReserved="false">
-            <intent
-                    android:action="android.intent.action.VIEW"
-                    android:targetClass="org.isoron.uhabits.activities.about.AboutActivity"
-                    android:targetPackage="org.isoron.uhabits" />
-        </Preference>
+                app:iconSpaceReserved="false" />
 
     </PreferenceCategory>
 

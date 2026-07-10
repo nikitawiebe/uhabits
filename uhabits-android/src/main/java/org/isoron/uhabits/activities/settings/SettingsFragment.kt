@@ -27,19 +27,23 @@ import android.os.Bundle
 import android.os.Environment
 import android.provider.DocumentsContract
 import android.provider.Settings
+import android.text.InputType
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.preference.EditTextPreference
 import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragmentCompat
+import androidx.preference.SwitchPreferenceCompat
 import androidx.recyclerview.widget.RecyclerView
 import org.isoron.platform.time.DayOfWeek
 import org.isoron.platform.time.JavaLocalDateFormatter
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.R
+import org.isoron.uhabits.activities.about.AboutActivity
 import org.isoron.uhabits.activities.habits.list.RESULT_BUG_REPORT
 import org.isoron.uhabits.activities.habits.list.RESULT_EXPORT_CSV
 import org.isoron.uhabits.activities.habits.list.RESULT_EXPORT_DB
@@ -53,6 +57,8 @@ import org.isoron.uhabits.utils.StyledResources
 import org.isoron.uhabits.utils.applyBottomInset
 import org.isoron.uhabits.utils.startActivitySafely
 import org.isoron.uhabits.widgets.WidgetUpdater
+import java.text.DateFormat
+import java.util.Date
 import java.util.Locale
 
 class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeListener {
@@ -60,6 +66,7 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
     private var ringtoneManager: RingtoneManager? = null
     private lateinit var prefs: Preferences
     private var widgetUpdater: WidgetUpdater? = null
+    private var syncManager: dev.nikitaw.loop.sync.SyncManager? = null
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -89,7 +96,9 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
         if (appContext is HabitsApplication) {
             prefs = appContext.component.preferences
             widgetUpdater = appContext.component.widgetUpdater
+            syncManager = appContext.syncManager
         }
+        configureSyncPreferences()
         setResultOnPreferenceClick("importData", RESULT_IMPORT_DATA)
         setResultOnPreferenceClick("exportCSV", RESULT_EXPORT_CSV)
         setResultOnPreferenceClick("exportDB", RESULT_EXPORT_DB)
@@ -113,10 +122,10 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
     }
 
     override fun onCreateRecyclerView(
-        inflater: LayoutInflater?,
-        parent: ViewGroup?,
+        inflater: LayoutInflater,
+        parent: ViewGroup,
         savedInstanceState: Bundle?
-    ): RecyclerView? {
+    ): RecyclerView {
         return super.onCreateRecyclerView(inflater, parent, savedInstanceState)
             .also { it.applyBottomInset() }
     }
@@ -151,6 +160,10 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
                 startActivityForResult(intent, PUBLIC_BACKUP_REQUEST_CODE)
                 return true
             }
+            "aboutApp" -> {
+                startActivity(Intent(requireContext(), AboutActivity::class.java))
+                return true
+            }
         }
         return super.onPreferenceTreeClick(preference)
     }
@@ -161,17 +174,18 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
         sharedPrefs = preferenceManager.sharedPreferences
         sharedPrefs!!.registerOnSharedPreferenceChangeListener(this)
         if (!prefs.isDeveloper) {
-            val devCategory = findPreference("devCategory") as PreferenceCategory
+            val devCategory = findPreference<PreferenceCategory>("devCategory")!!
             devCategory.isVisible = false
         }
         updateWeekdayPreference()
         updatePublicBackupFolderSummary()
+        updateSyncPreferences()
 
-        findPreference("reminderSound").isVisible = false
+        findPreference<Preference>("reminderSound")!!.isVisible = false
     }
 
     private fun updateWeekdayPreference() {
-        val weekdayPref = findPreference("pref_first_weekday") as ListPreference
+        val weekdayPref = findPreference<ListPreference>("pref_first_weekday")!!
         val currentFirstWeekday = prefs.firstWeekday.daysSinceSunday + 1
         val dayNames = JavaLocalDateFormatter(Locale.getDefault()).longWeekdayNames(DayOfWeek.SATURDAY)
         val dayValues = arrayOf("7", "1", "2", "3", "4", "5", "6")
@@ -189,12 +203,12 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
             Log.d("SettingsFragment", "updating widgets")
             widgetUpdater!!.updateWidgets()
         }
-        BackupManager.dataChanged("org.isoron.uhabits")
+        BackupManager.dataChanged(requireContext().packageName)
         updateWeekdayPreference()
     }
 
     private fun setResultOnPreferenceClick(key: String, result: Int) {
-        val pref = findPreference(key)
+        val pref = findPreference<Preference>(key)!!
         pref.onPreferenceClickListener =
             Preference.OnPreferenceClickListener {
                 requireActivity().setResult(result)
@@ -226,12 +240,12 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
 
     private fun updateRingtoneDescription() {
         val ringtoneName = ringtoneManager!!.getName() ?: return
-        val ringtonePreference = findPreference("reminderSound")
+        val ringtonePreference = findPreference<Preference>("reminderSound")!!
         ringtonePreference.summary = ringtoneName
     }
 
     private fun updatePublicBackupFolderSummary() {
-        val pref = findPreference("publicBackupFolder")
+        val pref = findPreference<Preference>("publicBackupFolder")!!
         val uriString = sharedPrefs?.getString("publicBackupFolder", null)
         if (uriString == null) {
             pref.summary = getString(R.string.no_public_backup_folder_selected)
@@ -240,6 +254,53 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
         val uri = Uri.parse(uriString)
         val path = fullPathFor(uri)
         pref.summary = path ?: uriString
+    }
+
+    private fun configureSyncPreferences() {
+        val manager = syncManager ?: return
+        findPreference<SwitchPreferenceCompat>(SYNC_ENABLED_KEY)?.setOnPreferenceChangeListener {
+                _, newValue ->
+            manager.enabled = newValue as Boolean
+            updateSyncPreferences()
+            true
+        }
+        findPreference<EditTextPreference>(SYNC_URL_KEY)?.setOnPreferenceChangeListener {
+                _, newValue ->
+            manager.hubUrl = newValue as String
+            updateSyncPreferences()
+            false
+        }
+        findPreference<EditTextPreference>(SYNC_TOKEN_KEY)?.apply {
+            setOnBindEditTextListener {
+                it.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            }
+            setOnPreferenceChangeListener { _, newValue ->
+                manager.setToken(newValue as String)
+                updateSyncPreferences()
+                false
+            }
+        }
+    }
+
+    private fun updateSyncPreferences() {
+        val manager = syncManager ?: return
+        findPreference<SwitchPreferenceCompat>(SYNC_ENABLED_KEY)?.isChecked = manager.enabled
+        findPreference<EditTextPreference>(SYNC_URL_KEY)?.apply {
+            text = manager.hubUrl
+            summary = manager.hubUrl.ifBlank { getString(R.string.sync_not_configured) }
+        }
+        findPreference<EditTextPreference>(SYNC_TOKEN_KEY)?.summary =
+            getString(
+                if (manager.hasToken()) R.string.sync_token_configured else R.string.sync_not_configured
+            )
+        val status = manager.status()
+        findPreference<Preference>(SYNC_LAST_KEY)?.summary =
+            if (status.lastSyncTimestamp == 0L) {
+                getString(R.string.sync_never)
+            } else {
+                DateFormat.getDateTimeInstance().format(Date(status.lastSyncTimestamp))
+            }
+        findPreference<Preference>(SYNC_QUEUE_KEY)?.summary = status.queueLength.toString()
     }
 
     private fun fullPathFor(uri: Uri): String? {
@@ -264,5 +325,10 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
     companion object {
         private const val RINGTONE_REQUEST_CODE = 1
         private const val PUBLIC_BACKUP_REQUEST_CODE = 2
+        private const val SYNC_ENABLED_KEY = "loopn_sync_enabled"
+        private const val SYNC_URL_KEY = "loopn_sync_hub_url"
+        private const val SYNC_TOKEN_KEY = "loopn_sync_token"
+        private const val SYNC_LAST_KEY = "loopn_sync_last_sync"
+        private const val SYNC_QUEUE_KEY = "loopn_sync_queue_length"
     }
 }

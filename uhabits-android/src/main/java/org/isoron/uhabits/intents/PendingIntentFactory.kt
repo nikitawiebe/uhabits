@@ -51,7 +51,7 @@ class PendingIntentFactory(
             context,
             1,
             Intent(context, WidgetReceiver::class.java).apply {
-                data = Uri.parse(habit.uriString)
+                data = Uri.parse(habit.uriString(context.packageName))
                 action = WidgetReceiver.ACTION_ADD_REPETITION
                 if (date != null) putExtra("timestamp", date.unixTime)
             },
@@ -64,7 +64,7 @@ class PendingIntentFactory(
             0,
             Intent(context, ReminderReceiver::class.java).apply {
                 action = WidgetReceiver.ACTION_DISMISS_REMINDER
-                data = Uri.parse(habit.uriString)
+                data = Uri.parse(habit.uriString(context.packageName))
             },
             FLAG_IMMUTABLE or FLAG_UPDATE_CURRENT
         )
@@ -75,7 +75,7 @@ class PendingIntentFactory(
             3,
             Intent(context, WidgetReceiver::class.java).apply {
                 action = WidgetReceiver.ACTION_REMOVE_REPETITION
-                data = Uri.parse(habit.uriString)
+                data = Uri.parse(habit.uriString(context.packageName))
                 if (date != null) putExtra("timestamp", date.unixTime)
             },
             FLAG_IMMUTABLE or FLAG_UPDATE_CURRENT
@@ -103,7 +103,7 @@ class PendingIntentFactory(
 
     fun showHabitFillIn(habit: Habit) =
         Intent().apply {
-            data = Uri.parse(habit.uriString)
+            data = Uri.parse(habit.uriString(context.packageName))
         }
 
     fun showReminder(
@@ -116,7 +116,7 @@ class PendingIntentFactory(
             (habit.id!! % Integer.MAX_VALUE).toInt() + 1,
             Intent(context, ReminderReceiver::class.java).apply {
                 action = ReminderReceiver.ACTION_SHOW_REMINDER
-                data = Uri.parse(habit.uriString)
+                data = Uri.parse(habit.uriString(context.packageName))
                 putExtra("timestamp", timestamp)
                 putExtra("reminderTime", reminderTime)
             },
@@ -128,7 +128,7 @@ class PendingIntentFactory(
             context,
             0,
             Intent(context, ReminderReceiver::class.java).apply {
-                data = Uri.parse(habit.uriString)
+                data = Uri.parse(habit.uriString(context.packageName))
                 action = ReminderReceiver.ACTION_SNOOZE_REMINDER
             },
             FLAG_IMMUTABLE or FLAG_UPDATE_CURRENT
@@ -139,7 +139,7 @@ class PendingIntentFactory(
             context,
             2,
             Intent(context, WidgetReceiver::class.java).apply {
-                data = Uri.parse(habit.uriString)
+                data = Uri.parse(habit.uriString(context.packageName))
                 action = WidgetReceiver.ACTION_TOGGLE_REPETITION
                 if (timestamp != null) putExtra("timestamp", timestamp)
             },
@@ -204,7 +204,7 @@ class PendingIntentFactory(
         )
 
     fun toggleCheckmarkFillIn(habit: Habit, date: LocalDate) = Intent().apply {
-        data = Uri.parse(habit.uriString)
+        data = Uri.parse(habit.uriString(context.packageName))
         putExtra("timestamp", date.unixTime)
     }
 }

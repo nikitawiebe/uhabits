@@ -52,8 +52,7 @@ data class Habit(
     val isNumerical: Boolean
         get() = type == HabitType.NUMERICAL
 
-    val uriString: String
-        get() = "content://org.isoron.uhabits/habit/$id"
+    fun uriString(authority: String): String = "content://$authority/habit/$id"
 
     fun hasReminder(): Boolean = reminder != null
 

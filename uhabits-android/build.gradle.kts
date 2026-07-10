@@ -43,6 +43,7 @@ kotlin {
 android {
     namespace = "org.isoron.uhabits"
     compileSdk = 36
+    buildToolsVersion = "36.0.0"
 
     sourceSets {
         getByName("main") {
@@ -55,7 +56,7 @@ android {
         versionName = "2.3.1"
         minSdk = 28
         targetSdk = 36
-        applicationId = "org.isoron.uhabits"
+        applicationId = "dev.nikitaw.loop"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -124,8 +125,10 @@ dependencies {
     implementation(libs.material)
     implementation(libs.documentfile)
     implementation(libs.opencsv)
+    implementation(libs.preference.ktx)
     implementation(libs.konfetti.xml)
     implementation(project(":uhabits-core"))
+    implementation(project(":sync"))
     ksp(libs.kotlin.inject.compiler)
 
     androidTestImplementation(libs.annotation)
